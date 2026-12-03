@@ -14,6 +14,7 @@ import ItemsPage from './pages/Items';
 import DefinitionsPage, { NpcsPage } from './pages/Definitions';
 import MapPage from './pages/MapPage';
 import GameDataPage from './pages/GameData';
+import GddMergePage from './pages/GddMerge';
 
 export default function App() {
   const [session, setSession] = useState<Session | null>(null);
@@ -52,6 +53,7 @@ export default function App() {
           <NavLink to="/game-data">Game data</NavLink>
           <NavLink to="/definitions">Definitions</NavLink>
           <NavLink to="/npcs">NPCs</NavLink>
+          <NavLink to="/gdd">GDD merge</NavLink>
         </nav>
         <div className="spacer" />
         {full && (
@@ -89,6 +91,8 @@ export default function App() {
         <Route path="/game-data/:tab" element={<GameDataPage />} />
         <Route path="/definitions" element={<DefinitionsPage />} />
         <Route path="/npcs" element={<NpcsPage />} />
+        <Route path="/gdd" element={<GddMergePage />} />
+        <Route path="/gdd/:topicId" element={<GddMergePage />} />
         <Route path="*" element={<Navigate to="/tasks" replace />} />
       </Routes>
       </PageGuard>
@@ -245,7 +249,8 @@ function HistoryButtons() {
 /** Shows what went wrong instead of a blank page, and resets when you switch page. */
 function PageGuard({ children }: { children: ReactNode }) {
   const loc = useLocation();
-  return <ErrorBoundary key={loc.pathname}>{children}</ErrorBoundary>;
+  // One boundary per section, so moving between topics or tabs inside a page doesn't reset the page.
+  return <ErrorBoundary key={loc.pathname.split('/')[1]}>{children}</ErrorBoundary>;
 }
 class ErrorBoundary extends Component<{ children: ReactNode }, { error: Error | null }> {
   state = { error: null as Error | null };

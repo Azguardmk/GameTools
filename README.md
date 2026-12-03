@@ -8,6 +8,7 @@ A shared web tool for the Earthlings team:
 - **Map**: one map per level (region) with every NPC as a star in their colour. NPC profiles (NPCs tab → Profile) hold their portrait, looks, story, relations and map location.
 - **Items**: an item database with categories, rarities, crafting recipes, blueprints, how to get each item and where it's used. It exports a CSV for an Unreal DataTable.
 - **Game data**: what the Unreal project's managers hold — recipes, drop tables, loot tables, shops and equipment — imported from the `.uasset` files with `tools/ue-sync`. Items that came from Unreal but aren't used in any written questline get an orange **UE · not in quests** marker (here and on the Items page), so they can be fixed one by one.
+- **GDD merge**: the three GDD versions (GDD_01, the New Edition and the Intro Questline v5) compared topic by topic. Each topic shows what every version says, with options to vote on (each version, a suggested merge, or your own proposal) and a comment thread. Everyone who can sign in gets one vote per topic and can change it; a topic is **agreed** when more than half of all accounts pick the same option. **Final GDD** builds the single merged GDD from the agreed topics and downloads it as Markdown. The topics are in `src/lib/gddTopics.ts`; the first visit offers a **Load the GDD topics** button.
 - **Definitions**: the lists everything else picks from (team members, regions, districts, characters, story variables, item categories, rarities, quest types and so on). They export as JSON enums.
 
 It's built with React, Vite and React Flow, hosted on GitHub Pages, with data in Supabase.
@@ -46,6 +47,7 @@ The publishable key in the code is meant to be public. The row-level security po
 | `items` | Items; `sources` and `recipe` are JSON; `teaches` links a blueprint to the item it teaches |
 | `quest_chains`, `quest_nodes`, `quest_edges` | The quest graph per chain; `quest_chains.type` is its quest type |
 | `map_nodes`, `map_edges` | The Quest map flow chart (chains and flow nodes, and the links between them) |
+| `gdd_topics`, `gdd_proposals`, `gdd_votes`, `gdd_comments` | The GDD merge board. Votes, comments and proposals can only be written by their author (row-level security); `gdd_voters()` lists every account that can sign in, which sets the majority |
 | `ue_tables` | Recipes, drop tables, loot tables and shops imported from Unreal (`kind`, `code`, `data`, `notes`). Items keep their Unreal asset in `items.ue_asset` and its values in `items.ue`. Set up by `supabase/ue_import.sql`; see `tools/ue-sync/README.md` |
 
 Level map images live in `public/maps/` (served with the site) and are linked from a region's `extra.map`. NPC map pins are in a character's `extra.pin` (`{ region, x, y }`, x/y from 0 to 1).
