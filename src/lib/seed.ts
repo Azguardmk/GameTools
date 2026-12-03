@@ -288,6 +288,10 @@ export function buildSeed(): Record<Table, Row[]> {
     quest_nodes,
     quest_edges,
     ue_tables: [],
+    gdd_topics: [],
+    gdd_votes: [],
+    gdd_comments: [],
+    gdd_proposals: [],
   };
 }
 

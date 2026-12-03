@@ -9,7 +9,11 @@ export type Table =
   | 'quest_edges'
   | 'map_nodes'
   | 'map_edges'
-  | 'ue_tables';
+  | 'ue_tables'
+  | 'gdd_topics'
+  | 'gdd_votes'
+  | 'gdd_comments'
+  | 'gdd_proposals';
 
 export const TABLES: Table[] = [
   'members',
@@ -23,6 +27,10 @@ export const TABLES: Table[] = [
   'map_nodes',
   'map_edges',
   'ue_tables',
+  'gdd_topics',
+  'gdd_votes',
+  'gdd_comments',
+  'gdd_proposals',
 ];
 
 export interface Member {
@@ -323,4 +331,46 @@ export function enumKey(name: string): string {
     .filter(Boolean)
     .map((w) => w[0].toUpperCase() + w.slice(1))
     .join('');
+}
+
+// ---------- GDD merge board ----------
+export interface GddTopic {
+  id: string;
+  chapter: string;
+  title: string;
+  sort: number;
+  kind: 'agree' | 'conflict' | 'single' | 'gap';
+  summary: string;
+  excerpts: Partial<Record<'v1' | 'v2' | 'v3', { text: string; ref: string }>>;
+  options: { key: string; label: string; text: string }[];
+  notes: string;
+}
+
+export interface GddVote {
+  id: string;
+  topic_id: string;
+  voter: string;
+  voter_email: string;
+  option: string;
+  created_at?: string;
+  updated_at?: string;
+}
+
+export interface GddComment {
+  id: string;
+  topic_id: string;
+  author: string;
+  author_email: string;
+  body: string;
+  created_at: string;
+}
+
+export interface GddProposal {
+  id: string;
+  topic_id: string;
+  author: string;
+  author_email: string;
+  label: string;
+  text: string;
+  created_at: string;
 }

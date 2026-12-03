@@ -164,6 +164,10 @@ const NOUN: Record<Table, [string, string]> = {
   map_nodes: ['map node', 'map nodes'],
   map_edges: ['map link', 'map links'],
   ue_tables: ['game data entry', 'game data entries'],
+  gdd_topics: ['GDD topic', 'GDD topics'],
+  gdd_votes: ['vote', 'votes'],
+  gdd_comments: ['comment', 'comments'],
+  gdd_proposals: ['proposal', 'proposals'],
 };
 const noun = (t: Table, n: number) => (n === 1 ? NOUN[t][0] : `${n} ${NOUN[t][1]}`);
 
@@ -343,4 +347,49 @@ async function rawRemove(t: Table, list: string[]): Promise<void> {
 /** Loads every table (used by the starter-data check and exports). */
 export async function loadAll(): Promise<void> {
   await Promise.all(TABLES.filter((t) => !loaded.has(t)).map(fetchTable));
+}
+
+// ---------- who is signed in, and who may vote ----------
+export interface Account {
+  id: string;
+  email: string;
+}
+
+const DEMO_ACCOUNT: Account = { id: '00000000-0000-4000-8000-000000000001', email: 'you@demo' };
+
+/** The signed-in account (a fixed one in demo mode). */
+export function useAccount(): Account | null {
+  const [acc, setAcc] = useState<Account | null>(supabase ? null : DEMO_ACCOUNT);
+  useEffect(() => {
+    if (!supabase) return;
+    supabase.auth.getSession().then(({ data }) => {
+      const u = data.session?.user;
+      setAcc(u ? { id: u.id, email: u.email ?? '' } : null);
+    });
+  }, []);
+  return acc;
+}
+
+/** Every account that can sign in to the tool. Each of them gets one vote per GDD topic. */
+export function useVoters(): { voters: Account[]; loaded: boolean } {
+  const [state, setState] = useState<{ voters: Account[]; loaded: boolean }>(
+    supabase ? { voters: [], loaded: false } : { voters: [DEMO_ACCOUNT], loaded: true },
+  );
+  useEffect(() => {
+    if (!supabase) return;
+    let alive = true;
+    const load = () =>
+      supabase!.rpc('gdd_voters').then(({ data, error }) => {
+        if (!alive) return;
+        if (error) reportError(error);
+        else setState({ voters: (data ?? []) as Account[], loaded: true });
+      });
+    load();
+    const t = setInterval(load, 60_000);
+    return () => {
+      alive = false;
+      clearInterval(t);
+    };
+  }, []);
+  return state;
 }
